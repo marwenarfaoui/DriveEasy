@@ -1,0 +1,86 @@
+.dashboard-extra {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.dashboard-chart {
+  padding: 1.4rem;
+}
+
+.dashboard-card-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.dashboard-card-heading h2 {
+  margin: 0.2rem 0 0;
+  font-size: 1.15rem;
+}
+
+.dashboard-card-heading > span {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.fleet-status-bars,
+.top-vehicle-bars {
+  display: grid;
+  gap: 1rem;
+}
+
+.fleet-status-row,
+.top-vehicle-row {
+  display: grid;
+  grid-template-columns: minmax(95px, 0.8fr) minmax(70px, 2fr) 2rem;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.85rem;
+}
+
+.fleet-status-row > span,
+.top-vehicle-row > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fleet-status-row > strong,
+.top-vehicle-row > strong {
+  text-align: right;
+}
+
+.bar-track {
+  height: 0.55rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #edf0f3;
+}
+
+.bar-track i {
+  display: block;
+  height: 100%;
+  min-width: 0;
+  border-radius: inherit;
+}
+
+.bar-available { background: #438d70; }
+.bar-rented { background: #587eb5; }
+.bar-maintenance { background: #d29b4d; }
+.bar-top { background: #8a71bd; }
+
+.chart-empty {
+  margin: 2rem 0;
+  color: var(--muted);
+  text-align: center;
+}
+
+@media (max-width: 760px) {
+  .dashboard-extra { grid-template-columns: 1fr; }
+  .fleet-status-row,
+  .top-vehicle-row { grid-template-columns: minmax(85px, 1fr) minmax(55px, 2fr) 1.5rem; }
+}

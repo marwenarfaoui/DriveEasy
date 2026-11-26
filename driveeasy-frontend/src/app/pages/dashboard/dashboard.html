@@ -1,0 +1,48 @@
+<div class="dashboard-heading">
+  <div><p class="eyebrow">VOTRE ESPACE DE GESTION</p><h1>Bonjour, <em>Administrateur.</em></h1><p class="intro-copy">Voici ce qui se passe dans votre flotte aujourd'hui.</p></div>
+  <a class="btn btn-primary" routerLink="/locations/new"><span>＋</span> Nouvelle réservation</a>
+</div>
+
+<section class="dashboard-hero">
+  <div class="hero-copy"><span class="hero-kicker">DRIVEEASY · SERVICE PREMIUM</span><h2>Chaque trajet<br />commence ici.</h2><p>Une flotte pensée pour vos plus belles destinations.</p><a routerLink="/vehicules">Explorer la flotte <span>↗</span></a></div>
+  <div class="hero-image" role="img" aria-label="Voiture premium pour une escapade"></div>
+  <div class="hero-decoration">D</div>
+</section>
+
+<div class="section-title"><div><p class="eyebrow">VOTRE ACTIVITÉ</p><h2>En un coup d'œil</h2></div><span class="updated-label"><i></i> Indicateurs en direct</span></div>
+<div class="grid grid-4 dashboard-metrics">
+  <section class="card metric-card"><div class="metric-top"><span class="metric-icon purple">▰</span><span class="metric-trend">Parc auto</span></div><span class="metric-label">Véhicules disponibles</span><strong>{{ count('DISPONIBLE') }}</strong><small>sur {{ vehicles.length }} véhicules</small></section>
+  <section class="card metric-card"><div class="metric-top"><span class="metric-icon blue">▤</span><span class="metric-trend">Actuellement</span></div><span class="metric-label">Locations en cours</span><strong>{{ stats?.locationsParStatut?.['EN_COURS'] || 0 }}</strong><small>véhicules sur la route</small></section>
+  <section class="card metric-card"><div class="metric-top"><span class="metric-icon green">↗</span><span class="metric-trend">Ce mois</span></div><span class="metric-label">Chiffre d'affaires</span><strong>{{ stats?.chiffreAffairesMois || 0 | number:'1.0-0' }} <small>TND</small></strong><small>revenus des locations terminées</small></section>
+  <section class="card metric-card"><div class="metric-top"><span class="metric-icon amber">◷</span><span class="metric-trend">Flotte</span></div><span class="metric-label">Taux d'occupation</span><strong>{{ stats?.tauxOccupation || 0 }}<small>%</small></strong><small>occupation actuelle</small></section>
+</div>
+
+<section class="dashboard-extra">
+  <div class="card dashboard-chart">
+    <div class="dashboard-card-heading"><div><p class="eyebrow">ÉTAT DU PARC</p><h2>Disponibilité des véhicules</h2></div><span>{{ vehicles.length }} véhicules</span></div>
+    <div class="fleet-status-bars" *ngIf="vehicles.length; else noFleet">
+      <div class="fleet-status-row"><span>Disponibles</span><div class="bar-track"><i class="bar-available" [style.width.%]="percent(count('DISPONIBLE'))"></i></div><strong>{{ count('DISPONIBLE') }}</strong></div>
+      <div class="fleet-status-row"><span>Loués</span><div class="bar-track"><i class="bar-rented" [style.width.%]="percent(count('LOUE'))"></i></div><strong>{{ count('LOUE') }}</strong></div>
+      <div class="fleet-status-row"><span>Maintenance</span><div class="bar-track"><i class="bar-maintenance" [style.width.%]="percent(count('MAINTENANCE'))"></i></div><strong>{{ count('MAINTENANCE') }}</strong></div>
+    </div>
+    <ng-template #noFleet><p class="chart-empty">Aucune donnée de flotte disponible.</p></ng-template>
+  </div>
+  <div class="card dashboard-chart">
+    <div class="dashboard-card-heading"><div><p class="eyebrow">ACTIVITÉ</p><h2>Véhicules les plus loués</h2></div><span>Top 5</span></div>
+    <div class="top-vehicle-bars" *ngIf="stats?.topVehicules?.length; else noTopVehicles">
+      <div class="top-vehicle-row" *ngFor="let vehicle of stats?.topVehicules">
+        <span>{{ vehicle.libelle }}</span><div class="bar-track"><i class="bar-top" [style.width.%]="topVehiclePercent(vehicle.nbLocations)"></i></div><strong>{{ vehicle.nbLocations }}</strong>
+      </div>
+    </div>
+    <ng-template #noTopVehicles><p class="chart-empty">Les locations terminées apparaîtront ici.</p></ng-template>
+  </div>
+</section>
+
+<div class="section-title fleet-preview-title"><div><p class="eyebrow">UNE SÉLECTION POUR VOUS</p><h2>Les incontournables</h2></div><a class="text-link" routerLink="/vehicules">Voir toute la flotte <span>→</span></a></div>
+<div class="grid grid-3" *ngIf="vehicles.length">
+  <a class="card preview-card" *ngFor="let vehicle of vehicles.slice(0, 3)" routerLink="/vehicules">
+    <img [src]="photo(vehicle)" [alt]="'Photo indicative — ' + vehicle.marque + ' ' + vehicle.modele" />
+    <div><span>{{ vehicle.categorie }} · {{ vehicle.annee }}</span><h3>{{ vehicle.marque }} {{ vehicle.modele }}</h3><strong>{{ vehicle.prixJournalier }} <small>TND / jour</small></strong></div>
+  </a>
+</div>
+<div class="backend-note" *ngIf="backendUnavailable"><span>i</span><div><strong>Backend indisponible</strong><p>Démarrez Eureka, les services métier et la gateway pour afficher les données.</p></div><a routerLink="/vehicules">Accéder au catalogue →</a></div>

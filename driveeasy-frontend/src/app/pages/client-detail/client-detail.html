@@ -1,0 +1,39 @@
+<section class="page-intro"><div><p class="eyebrow">RELATION CLIENT</p><h1>Fiche <em>client.</em></h1><p class="intro-copy">Profil, fidélité et éligibilité à la location.</p></div><a class="btn btn-secondary" routerLink="/clients">← Retour aux clients</a></section>
+<p class="error" *ngIf="error">{{ error }}</p>
+
+<section class="card client-profile" *ngIf="client">
+  <div class="client-profile-head"><span class="client-avatar">{{ client.prenom.charAt(0) }}{{ client.nom.charAt(0) }}</span><div><h2>{{ client.nom }} {{ client.prenom }}</h2><p>Client depuis le {{ client.dateInscription }}</p></div><span class="status status-{{ client.categorieClient.toLowerCase() }}">{{ client.categorieClient }}</span></div>
+  <div class="client-detail-grid">
+  <p>CIN : {{ client.cin }}</p>
+  <p>Email : {{ client.email }}</p>
+  <p>Téléphone : {{ client.telephone || '-' }}</p>
+  <p>Adresse : {{ client.adresse || '-' }}</p>
+  <p>Date de naissance : {{ client.dateNaissance }}</p>
+  <p>Permis {{ client.numeroPermis }} — expire le {{ client.dateExpirationPermis }}</p>
+  </div>
+</section>
+
+<section class="card eligibility-card" *ngIf="eligibility">
+  <div class="eligibility-icon" [class.ineligible]="!eligibility.eligible">{{ eligibility.eligible ? '✓' : '!' }}</div>
+  <div><p class="eyebrow">VÉRIFICATION DU PROFIL</p><h2>{{ eligibility.eligible ? 'Client éligible' : 'Client non éligible' }}</h2><p>{{ eligibility.raison }}</p><small>Âge : {{ eligibility.age }} ans · Permis valide : {{ eligibility.permisValide ? 'Oui' : 'Non' }}</small></div>
+</section>
+
+<section class="fleet-panel client-history">
+  <div class="fleet-heading"><div><p class="eyebrow">ACTIVITÉ DU CLIENT</p><h2>Historique des locations</h2><p>{{ locations.length }} location{{ locations.length > 1 ? 's' : '' }} récente{{ locations.length > 1 ? 's' : '' }}</p></div></div>
+  <p class="error" *ngIf="historyError">{{ historyError }}</p>
+  <div class="card table-card" *ngIf="locations.length">
+    <table>
+      <thead><tr><th>Location</th><th>Période</th><th>Retour effectif</th><th>Total</th><th>Statut</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let location of locations">
+          <td>#{{ location.id }}</td>
+          <td>{{ location.dateDebut }} – {{ location.dateFinPrevue }}</td>
+          <td>{{ location.dateRetourEffectif || '—' }}</td>
+          <td>{{ location.montantTotal | number:'1.2-2' }} TND</td>
+          <td><span class="status status-{{ location.statut.toLowerCase() }}">{{ location.statut }}</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="empty-state" *ngIf="!locations.length && !historyError"><h3>Aucune location enregistrée</h3><p>Les réservations de ce client apparaîtront ici.</p></div>
+</section>

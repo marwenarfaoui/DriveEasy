@@ -1,0 +1,80 @@
+### Variables
+@gw = http://localhost:8080/api
+
+### 1. Véhicules disponibles + filtres
+GET {{gw}}/vehicules
+###
+GET {{gw}}/vehicules?carburant=DIESEL&prixMax=160
+###
+GET {{gw}}/vehicules/1
+
+### 2. Ajout d'un véhicule (201) puis le même (409 : immatriculation unique)
+POST {{gw}}/vehicules
+Content-Type: application/json
+
+{"immatriculation":"900 TUN 1111","marque":"Fiat","modele":"Tipo","annee":2022,"couleur":"Gris","carburant":"ESSENCE","boite":"MANUELLE","categorie":"BERLINE","nbPlaces":5,"kilometrage":10000,"prixJournalier":100}
+
+### 3. Validation (400) : prix négatif
+POST {{gw}}/vehicules
+Content-Type: application/json
+
+{"immatriculation":"901 TUN 2222","marque":"Fiat","modele":"500","annee":2022,"carburant":"ESSENCE","boite":"MANUELLE","categorie":"ECONOMIQUE","nbPlaces":4,"kilometrage":0,"prixJournalier":-5}
+
+### 4. Clients, éligibilité
+GET {{gw}}/clients?recherche=trabelsi
+###
+GET {{gw}}/clients/1/eligibilite
+###
+GET {{gw}}/clients/4/eligibilite
+###
+GET {{gw}}/clients/5/eligibilite
+
+### 5. Simulation de prix (client FIDELE n°2, SUV n°5)
+POST {{gw}}/locations/simulation
+Content-Type: application/json
+
+{"clientId":2,"vehiculeId":5,"dateDebut":"2026-12-10","dateFinPrevue":"2026-12-15"}
+
+### 6. Réservation (201)
+POST {{gw}}/locations
+Content-Type: application/json
+
+{"clientId":2,"vehiculeId":5,"dateDebut":"2026-12-10","dateFinPrevue":"2026-12-15"}
+
+### 7. Même véhicule, même période : 409
+POST {{gw}}/locations
+Content-Type: application/json
+
+{"clientId":1,"vehiculeId":5,"dateDebut":"2026-12-12","dateFinPrevue":"2026-12-14"}
+
+### 8. Client non éligible : 409 ; véhicule en maintenance : 409
+POST {{gw}}/locations
+Content-Type: application/json
+
+{"clientId":4,"vehiculeId":1,"dateDebut":"2026-12-10","dateFinPrevue":"2026-12-12"}
+
+### 9. Départ -> le véhicule passe à LOUE
+PATCH {{gw}}/locations/1/depart
+###
+GET {{gw}}/vehicules/5
+
+### 10. Retour avec retard (dateRetour après dateFinPrevue => pénalité)
+PATCH {{gw}}/locations/1/retour
+Content-Type: application/json
+
+{"kmRetour":41500,"dateRetour":"2026-12-17"}
+
+### 11. Détail enrichi, liste paginée, disponibilité, statistiques
+GET {{gw}}/locations/1
+###
+GET {{gw}}/locations?statut=TERMINEE&page=0&size=5
+###
+GET {{gw}}/locations/disponibilite?dateDebut=2026-12-20&dateFin=2026-12-25
+###
+GET {{gw}}/locations/statistiques
+
+### 12. Annulation d'une réservation
+PATCH {{gw}}/locations/2/annulation
+
+### 13. Suppression
+DELETE {{gw}}/vehicules/8

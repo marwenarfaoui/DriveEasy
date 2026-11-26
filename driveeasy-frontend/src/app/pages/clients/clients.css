@@ -1,0 +1,41 @@
+.permit-alert {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.75rem;
+  margin: 0 0 1rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid #e8c1ac;
+  border-radius: 0.75rem;
+  background: #fff5ef;
+  color: #77452f;
+  font-size: 0.9rem;
+}
+
+.permit-expired {
+  color: #a23d32;
+  font-weight: 700;
+}
+
+.permit-expired-label {
+  display: block;
+  color: #a23d32;
+  font-size: 0.75rem;
+}
+
+.pagination-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+
+.pagination-controls span {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.pagination-controls button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}

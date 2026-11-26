@@ -1,0 +1,29 @@
+# Configuration PARTAGÉE par tous les services (Eureka, Zipkin, Actuator, logs)
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true
+    instance-id: ${spring.application.name}:${server.port}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+  tracing:
+    sampling:
+      probability: 1.0            # 100 % des requêtes tracées (dev)
+  zipkin:
+    tracing:
+      endpoint: http://localhost:9411/api/v2/spans
+info:
+  app:
+    name: ${spring.application.name}
+    description: DriveEasy - prototype microservices
+logging:
+  pattern:
+    level: "%5p [${spring.application.name:},%X{traceId:-},%X{spanId:-}]"

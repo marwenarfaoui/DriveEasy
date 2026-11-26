@@ -1,0 +1,9 @@
+# Zipkin (traçage distribué) : interface sur http://localhost:9411
+# Pas de base de données : les 3 microservices stockent leurs données en RAM (exigence du cahier des charges).
+services:
+  zipkin:
+    image: openzipkin/zipkin
+    container_name: zipkin
+    restart: unless-stopped
+    ports:
+      - "9411:9411"

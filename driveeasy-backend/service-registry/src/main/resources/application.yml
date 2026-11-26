@@ -1,0 +1,16 @@
+server:
+  port: 8761
+spring:
+  application:
+    name: service-registry
+eureka:
+  client:
+    register-with-eureka: false   # le registry ne s'enregistre pas lui-même
+    fetch-registry: false
+  server:
+    enable-self-preservation: false   # dev : retire vite les instances arrêtées
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

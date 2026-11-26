@@ -1,0 +1,32 @@
+<section class="page-intro"><div><p class="eyebrow">FIN DE LOCATION</p><h1>Retour du <em>véhicule.</em></h1><p class="intro-copy">Enregistrez le kilométrage et finalisez le contrat.</p></div></section>
+
+<form class="card form-grid premium-form" *ngIf="!completedLocation" (ngSubmit)="submit()">
+  <section class="full" *ngIf="detail">
+    <p>Location #{{ detail.location.id }}</p>
+    <p>Client : {{ detail.client.nom }} {{ detail.client.prenom }}</p>
+    <p>Véhicule : {{ detail.vehicule.marque }} {{ detail.vehicule.modele }}</p>
+    <p>Kilométrage au départ : {{ detail.location.kmDepart }} km</p>
+  </section>
+  <label>Kilométrage au retour<input [(ngModel)]="kmRetour" name="kmRetour" type="number" [min]="detail?.location?.kmDepart || 0" required /></label>
+  <label>Date de retour<input [(ngModel)]="dateRetour" name="dateRetour" type="date" /></label>
+  <p class="full error" *ngIf="error">{{ error }}</p>
+  <div class="full"><button class="btn btn-primary" type="submit" [disabled]="kmRetour === null">Finaliser le retour</button></div>
+</form>
+
+<section class="card return-receipt" *ngIf="completedLocation && detail">
+  <div class="receipt-heading"><div><p class="eyebrow">DRIVEEASY · JUSTIFICATIF</p><h2>Retour enregistré</h2></div><strong>#{{ completedLocation.id }}</strong></div>
+  <div class="receipt-grid">
+    <p><span>Client</span><strong>{{ detail.client.nom }} {{ detail.client.prenom }}</strong></p>
+    <p><span>Véhicule</span><strong>{{ detail.vehicule.marque }} {{ detail.vehicule.modele }}</strong></p>
+    <p><span>Période prévue</span><strong>{{ completedLocation.dateDebut }} — {{ completedLocation.dateFinPrevue }}</strong></p>
+    <p><span>Date de retour</span><strong>{{ completedLocation.dateRetourEffectif }}</strong></p>
+    <p><span>Kilométrage départ</span><strong>{{ completedLocation.kmDepart }} km</strong></p>
+    <p><span>Kilométrage retour</span><strong>{{ completedLocation.kmRetour }} km</strong></p>
+    <p><span>Pénalité de retard</span><strong>{{ completedLocation.penalite | number:'1.2-2' }} TND</strong></p>
+    <p class="receipt-total"><span>Total final</span><strong>{{ completedLocation.montantTotal | number:'1.2-2' }} TND</strong></p>
+  </div>
+  <div class="actions receipt-actions">
+    <button class="btn btn-secondary" type="button" (click)="backToLocations()">Retour aux locations</button>
+    <button class="btn btn-primary" type="button" (click)="printReceipt()">Imprimer le justificatif</button>
+  </div>
+</section>

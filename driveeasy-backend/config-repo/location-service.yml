@@ -1,0 +1,9 @@
+server:
+  port: 8083
+# Propriétés métier (règles de gestion de la section 5.3)
+location:
+  penalite-multiplicateur: 1.5    # pénalité = 1,5 x prix journalier x jours de retard
+  remise-fidele: 0.05
+  remise-vip: 0.10
+  seuil-fidele: 5                 # locations terminées pour passer FIDELE
+  seuil-vip: 15

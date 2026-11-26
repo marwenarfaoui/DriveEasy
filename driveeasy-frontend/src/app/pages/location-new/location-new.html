@@ -1,0 +1,60 @@
+<section class="page-intro"><div><p class="eyebrow">RÉSERVATION EN QUELQUES ÉTAPES</p><h1>Créer une <em>location.</em></h1><p class="intro-copy">Choisissez votre client, vos dates et le véhicule idéal.</p></div></section>
+
+<nav class="booking-steps" aria-label="Étapes de réservation">
+  <div [class.current]="step === 1" [class.complete]="step > 1"><span>01</span> Client & période</div>
+  <div [class.current]="step === 2" [class.complete]="step > 2"><span>02</span> Véhicule & tarif</div>
+  <div [class.current]="step === 3"><span>03</span> Confirmation</div>
+</nav>
+
+<div class="booking-layout">
+  <div class="card form-grid booking-form" *ngIf="step === 1">
+    <div class="form-section-title full"><span>01</span><div><strong>Les détails du voyage</strong><small>Renseignez les informations de réservation</small></div></div>
+    <label>Client
+      <select [(ngModel)]="clientId" name="clientId">
+        <option [ngValue]="null">Sélectionner un client</option>
+        <option *ngFor="let client of clients" [ngValue]="client.id">{{ client.nom }} {{ client.prenom }} · {{ client.categorieClient }}</option>
+      </select>
+    </label>
+    <label>Date de début<input [(ngModel)]="dateDebut" name="dateDebut" type="date" required /></label>
+    <label>Date de fin prévue<input [(ngModel)]="dateFinPrevue" name="dateFinPrevue" type="date" required /></label>
+    <p class="full wizard-hint">Le permis doit rester valide jusqu’à la fin de la location.</p>
+    <div class="full actions"><button class="btn btn-primary" type="button" (click)="continueToVehicles()" [disabled]="loadingVehicles || checkingEligibility">{{ checkingEligibility ? 'Vérification…' : loadingVehicles ? 'Recherche…' : 'Voir les véhicules disponibles' }}</button></div>
+  </div>
+
+  <div class="card form-grid booking-form" *ngIf="step === 2">
+    <div class="form-section-title full"><span>02</span><div><strong>Choisissez le véhicule</strong><small>{{ dateDebut }} — {{ dateFinPrevue }}</small></div></div>
+    <label>Véhicule disponible
+      <select [(ngModel)]="vehicleId" name="vehicleId" (ngModelChange)="simulation = null">
+        <option [ngValue]="null">Sélectionner un véhicule</option>
+        <option *ngFor="let vehicle of vehicles" [ngValue]="vehicle.id">{{ vehicle.marque }} {{ vehicle.modele }} · {{ vehicle.prixJournalier }} TND/j</option>
+      </select>
+    </label>
+    <div class="full empty-state" *ngIf="!vehicles.length"><h3>Aucun véhicule disponible</h3><p>Essayez une autre période ou revenez en arrière.</p></div>
+    <div class="full actions"><button class="btn btn-secondary" type="button" (click)="back()">Modifier la période</button><button class="btn btn-primary" type="button" (click)="simulate()" [disabled]="!vehicleId">Simuler le prix</button></div>
+  </div>
+
+  <aside class="card booking-summary" *ngIf="step === 3">
+    <div class="summary-image"></div>
+    <div class="summary-content">
+      <p class="eyebrow">ESTIMATION DU SÉJOUR</p>
+      <h2>Votre réservation</h2>
+      <p class="summary-muted">Vérifiez les détails avant de confirmer.</p>
+      <div class="summary-breakdown">
+        <div><span>Client</span><strong>{{ selectedClientName() }}</strong></div>
+        <div><span>Véhicule</span><strong>{{ selectedVehicleName() }}</strong></div>
+        <div><span>Période</span><strong>{{ dateDebut }} — {{ dateFinPrevue }}</strong></div>
+      </div>
+      <div *ngIf="simulation" class="summary-breakdown">
+        <div><span>Durée</span><strong>{{ simulation.jours }} jours</strong></div>
+        <div><span>Prix journalier</span><strong>{{ simulation.prixJournalier }} TND</strong></div>
+        <div><span>Remise fidélité</span><strong>{{ (simulation.remise || 0) * 100 }} %</strong></div>
+        <div class="summary-total"><span>Total estimé</span><strong>{{ simulation.montantTotal }} <small>TND</small></strong></div>
+      </div>
+      <div class="actions summary-actions">
+        <button class="btn btn-secondary" type="button" (click)="back()">Modifier le véhicule</button>
+        <button class="btn btn-primary" type="button" (click)="create()">Confirmer la réservation</button>
+      </div>
+    </div>
+  </aside>
+</div>
+<p class="error booking-error" *ngIf="error">{{ error }}</p>

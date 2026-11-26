@@ -1,0 +1,6 @@
+server:
+  port: 8081
+# Propriété métier
+vehicule:
+  annee-minimum: 1990
+# NB : pas de spring.datasource : le cahier des charges impose un stockage en RAM uniquement.

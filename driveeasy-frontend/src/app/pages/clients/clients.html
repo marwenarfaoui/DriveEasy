@@ -1,0 +1,53 @@
+<section class="page-intro">
+  <div><p class="eyebrow">RELATION CLIENT</p><h1>Nos <em>clients.</em></h1><p class="intro-copy">Gérez votre communauté DriveEasy et son programme de fidélité.</p></div>
+  <button class="btn btn-primary" type="button" (click)="showForm = !showForm">{{ showForm ? 'Fermer' : '＋ Ajouter un client' }}</button>
+</section>
+
+<form class="card form-grid" *ngIf="showForm" (ngSubmit)="create()">
+  <label>CIN<input [(ngModel)]="model.cin" name="cin" required /></label>
+  <label>Nom<input [(ngModel)]="model.nom" name="nom" required /></label>
+  <label>Prénom<input [(ngModel)]="model.prenom" name="prenom" required /></label>
+  <label>Date de naissance<input [(ngModel)]="model.dateNaissance" name="dateNaissance" type="date" required /></label>
+  <label>Email<input [(ngModel)]="model.email" name="email" type="email" required /></label>
+  <label>Téléphone<input [(ngModel)]="model.telephone" name="telephone" /></label>
+  <label>Adresse<input [(ngModel)]="model.adresse" name="adresse" /></label>
+  <label>Numéro de permis<input [(ngModel)]="model.numeroPermis" name="numeroPermis" required /></label>
+  <label>Expiration du permis<input [(ngModel)]="model.dateExpirationPermis" name="dateExpirationPermis" type="date" required /></label>
+  <div class="full" *ngIf="error"><p class="error">{{ error }}</p></div>
+  <div class="full"><button class="btn btn-primary" type="submit">Créer</button></div>
+</form>
+
+<div class="fleet-panel">
+<div class="fleet-heading"><div><h2>Répertoire clients</h2><p>{{ clients.length }} profils trouvés</p></div></div>
+<p class="error" *ngIf="error && !showForm">{{ error }}</p>
+<div class="permit-alert" *ngIf="expiredPermitCount()">
+  <strong>{{ expiredPermitCount() }} permis expiré{{ expiredPermitCount() > 1 ? 's' : '' }}</strong>
+  <span>Vérifiez l’éligibilité de ces clients avant toute nouvelle réservation.</span>
+</div>
+<div class="fleet-toolbar">
+  <label class="search-field"><span>⌕</span><input [(ngModel)]="search" placeholder="Nom, CIN ou adresse e-mail" (keyup.enter)="load()" /></label>
+  <button class="btn btn-secondary" type="button" (click)="load()">Rechercher</button>
+</div>
+
+<div class="card table-card" *ngIf="visibleClients().length">
+  <table>
+    <thead><tr><th>Client</th><th>CIN</th><th>Email</th><th>Permis</th><th>Catégorie</th><th></th></tr></thead>
+    <tbody>
+      <tr *ngFor="let client of visibleClients()">
+        <td>{{ client.nom }} {{ client.prenom }}</td>
+        <td>{{ client.cin }}</td>
+        <td>{{ client.email }}</td>
+        <td><span [class.permit-expired]="isPermitExpired(client)">{{ client.dateExpirationPermis }}</span><small class="permit-expired-label" *ngIf="isPermitExpired(client)">Expiré</small></td>
+        <td><span class="status status-{{ client.categorieClient.toLowerCase() }}">{{ client.categorieClient }}</span></td>
+        <td><a class="btn btn-secondary" [routerLink]="['/clients', client.id]">Voir</a></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<div class="pagination-controls" *ngIf="pageCount() > 1">
+  <button class="btn btn-secondary" type="button" (click)="previousPage()" [disabled]="page === 0">Précédent</button>
+  <span>Page {{ page + 1 }} sur {{ pageCount() }}</span>
+  <button class="btn btn-secondary" type="button" (click)="nextPage()" [disabled]="page + 1 >= pageCount()">Suivant</button>
+</div>
+<div class="empty-state" *ngIf="!clients.length"><span>♙</span><h3>Aucun client à afficher</h3><p>Vérifiez que le backend est démarré ou créez un nouveau profil.</p></div>
+</div>

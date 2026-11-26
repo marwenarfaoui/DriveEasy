@@ -1,0 +1,65 @@
+<section class="page-intro">
+  <div>
+    <p class="eyebrow">LA FLOTTE DRIVEEASY</p>
+    <h1>Un véhicule pour <em>chaque voyage.</em></h1>
+    <p class="intro-copy">Explorez notre sélection, du compact urbain au SUV premium.</p>
+  </div>
+  <a class="btn btn-primary" routerLink="/vehicules/new"><span>＋</span> Ajouter un véhicule</a>
+</section>
+
+<section class="fleet-panel">
+  <div class="fleet-toolbar">
+    <label class="search-field"><span>⌕</span><input [(ngModel)]="search" (ngModelChange)="changeSearch()" placeholder="Rechercher par marque, modèle..." /></label>
+    <select [(ngModel)]="carburant" (change)="load()">
+      <option value="">Tous les carburants</option>
+      <option>ESSENCE</option><option>DIESEL</option><option>HYBRIDE</option><option>ELECTRIQUE</option>
+    </select>
+    <select [(ngModel)]="statut" (change)="load()">
+      <option value="">Tous les statuts</option>
+      <option>DISPONIBLE</option><option>LOUE</option><option>MAINTENANCE</option>
+    </select>
+    <label class="price-filter"><span>Max.</span><input [(ngModel)]="prixMax" type="number" placeholder="TND/j" (change)="load()" /></label>
+    <label class="filter-label">Trier par
+      <select [(ngModel)]="sort" (change)="changeSort()">
+        <option value="price-asc">Prix croissant</option>
+        <option value="price-desc">Prix décroissant</option>
+        <option value="year-desc">Plus récents</option>
+        <option value="name-asc">Marque A–Z</option>
+      </select>
+    </label>
+  </div>
+  <div class="fleet-heading">
+    <div><h2>Notre sélection</h2><p>{{ matchingCount() }} véhicules correspondent aux critères</p></div>
+    <span class="fleet-sort">Photos indicatives · Modèles correspondants</span>
+  </div>
+  <p class="error" *ngIf="error">{{ error }}</p>
+  <div class="grid grid-3 fleet-grid" *ngIf="visible().length">
+    <article class="card vehicle-card" *ngFor="let vehicle of visible()">
+      <div class="vehicle-image">
+        <img [src]="photo(vehicle)" [alt]="'Photo indicative — ' + vehicle.marque + ' ' + vehicle.modele" (error)="photoFailed($event)" />
+        <span class="vehicle-category">{{ vehicle.categorie }}</span>
+        <button class="favorite-btn" [class.is-favorite]="isFavorite(vehicle)" type="button" [attr.aria-label]="isFavorite(vehicle) ? 'Retirer des favoris' : 'Ajouter aux favoris'" (click)="toggleFavorite(vehicle, $event)">{{ isFavorite(vehicle) ? '♥' : '♡' }}</button>
+      </div>
+      <div class="vehicle-card-body">
+        <div class="vehicle-title">
+          <div><span class="vehicle-year">{{ vehicle.annee }} · {{ vehicle.immatriculation }}</span><h3>{{ vehicle.marque }} {{ vehicle.modele }}</h3></div>
+          <span class="status status-{{ vehicle.statut.toLowerCase() }}">{{ vehicle.statut }}</span>
+        </div>
+        <div class="vehicle-specs"><span>⚙ {{ vehicle.boite }}</span><span>⛽ {{ vehicle.carburant }}</span><span>♙ {{ vehicle.nbPlaces }} places</span></div>
+        <div class="vehicle-card-footer">
+          <div class="vehicle-price"><strong>{{ vehicle.prixJournalier }} <small>TND</small></strong><span>par jour</span></div>
+          <div class="vehicle-actions">
+            <a class="icon-action" [routerLink]="['/vehicules', vehicle.id, 'edit']" aria-label="Modifier">↗</a>
+            <button class="icon-action" type="button" (click)="remove(vehicle)" aria-label="Supprimer">⋯</button>
+          </div>
+        </div>
+      </div>
+    </article>
+  </div>
+  <div class="pagination-controls" *ngIf="pageCount() > 1">
+    <button class="btn btn-secondary" type="button" (click)="previousPage()" [disabled]="page === 0">Précédent</button>
+    <span>Page {{ page + 1 }} sur {{ pageCount() }}</span>
+    <button class="btn btn-secondary" type="button" (click)="nextPage()" [disabled]="page + 1 >= pageCount()">Suivant</button>
+  </div>
+  <div class="empty-state" *ngIf="!matchingCount() && !error"><span>🚘</span><h3>Aucun véhicule ne correspond</h3><p>Modifiez votre recherche ou vos filtres.</p></div>
+</section>

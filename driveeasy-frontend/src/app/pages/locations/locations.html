@@ -1,0 +1,45 @@
+<section class="page-intro">
+  <div><p class="eyebrow">RÉSERVATIONS & SUIVI</p><h1>Vos <em>locations.</em></h1><p class="intro-copy">Suivez chaque réservation, du départ jusqu'au retour.</p></div>
+  <a class="btn btn-primary" routerLink="/locations/new">＋ Nouvelle location</a>
+</section>
+
+<section class="fleet-panel">
+  <div class="fleet-toolbar">
+  <label class="filter-label">Filtrer par statut</label><select [(ngModel)]="statut" (change)="load(true)">
+    <option value="">Tous les statuts</option>
+    <option>RESERVEE</option><option>EN_COURS</option><option>TERMINEE</option><option>ANNULEE</option>
+  </select>
+  <label class="filter-label">Du<input [(ngModel)]="dateDebut" type="date" (change)="load(true)" /></label>
+  <label class="filter-label">Au<input [(ngModel)]="dateFin" type="date" (change)="load(true)" /></label>
+  <button class="btn btn-secondary" type="button" (click)="statut = ''; dateDebut = ''; dateFin = ''; load(true)">Effacer les filtres</button>
+</div>
+
+<div class="fleet-heading"><div><h2>Activité récente</h2><p>{{ totalElements }} locations · page {{ totalPages ? page + 1 : 0 }} sur {{ totalPages }}</p></div></div>
+<p class="error" *ngIf="error">{{ error }}</p>
+<div class="card table-card" *ngIf="locations.length">
+  <table>
+    <thead><tr><th>#</th><th>Client</th><th>Véhicule</th><th>Période</th><th>Total</th><th>Statut</th><th>Actions</th></tr></thead>
+    <tbody>
+      <tr *ngFor="let location of locations">
+        <td>{{ location.id }}</td>
+        <td>{{ location.clientId }}</td>
+        <td>{{ location.vehiculeId }}</td>
+        <td>{{ location.dateDebut }} → {{ location.dateFinPrevue }}</td>
+        <td>{{ location.montantTotal }} TND</td>
+        <td><span class="status status-{{ location.statut.toLowerCase() }}">{{ location.statut }}</span></td>
+        <td>
+          <button *ngIf="location.statut === 'RESERVEE'" class="btn btn-secondary" type="button" (click)="start(location)">Départ</button>
+          <button *ngIf="location.statut === 'RESERVEE'" class="btn btn-danger" type="button" (click)="cancel(location)">Annuler</button>
+          <a *ngIf="location.statut === 'EN_COURS'" class="btn btn-primary" [routerLink]="['/locations', location.id, 'retour']">Retour</a>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<div class="pagination-controls" *ngIf="totalPages > 1">
+  <button class="btn btn-secondary" type="button" (click)="previousPage()" [disabled]="page === 0">Précédent</button>
+  <span>Page {{ page + 1 }} sur {{ totalPages }}</span>
+  <button class="btn btn-secondary" type="button" (click)="nextPage()" [disabled]="page + 1 >= totalPages">Suivant</button>
+</div>
+<div class="empty-state" *ngIf="!locations.length"><span>▤</span><h3>Aucune location trouvée</h3><p>Les réservations apparaîtront ici dès que le backend sera connecté.</p></div>
+</section>
